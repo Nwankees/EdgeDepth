@@ -51,18 +51,3 @@ python run.py photo.jpg --depth-npy predicted.npy \
 ```
 
 The camera values above are examples. The model produces relative depth, so exported points are **not metric 3D coordinates**.
-
-## Verified and unverified
-
-Small CPU tests cover image normalization, geometric backprojection and video processing using a fake estimator. Real model inference, GPU performance and platform deployment require further verification.
-
-## Next milestones
-
-1. Validate output on real images and video.
-2. Add timing breakdowns and depth accuracy benchmarks.
-3. Investigate ONNX or Core ML export and platform-specific constraints.
-4. Build a mobile UI only when the hardware toolchain can be tested.
-
-## Interview notes
-
-Understand pinhole backprojection, relative versus metric depth, model latency, numerical precision and CPU/GPU memory bottlenecks.
