@@ -26,3 +26,5 @@ jobs:
         env:
           HF_HUB_DISABLE_TELEMETRY: "1"
         run: python -m benchmarks.smoke_inference
+      - name: Run video inference and verify exported frames
+        run: python -m benchmarks.real_video_smoke
