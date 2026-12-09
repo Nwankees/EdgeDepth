@@ -21,7 +21,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
-          python -m pip install "transformers>=4.45,<5" "numpy<2" "scikit-image>=0.22" pillow
+          python -m pip install "transformers>=4.45,<5" "numpy<2" "scikit-image>=0.22" opencv-python-headless pillow
       - name: Run depth inference on a real photograph
         env:
           HF_HUB_DISABLE_TELEMETRY: "1"
