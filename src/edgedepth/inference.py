@@ -1,21 +1,57 @@
-"""Optional transformer depth inference; first use downloads model weights."""
+"""Single-image depth prediction with an optional pretrained model."""
+
 import numpy as np
 
-def predict_depth(image_rgb,model="depth-anything/Depth-Anything-V2-Small-hf"):
+
+DEFAULT_MODEL = "depth-anything/Depth-Anything-V2-Small-hf"
+
+
+def predict_depth(image_rgb, model=DEFAULT_MODEL):
+    """Predict relative depth using a Hugging Face model.
+
+    Model weights are downloaded on first use if they are not cached.
+    """
     try:
         import torch
-        from transformers import pipeline
         from PIL import Image
-    except ImportError as e:
-        raise RuntimeError("Install torch, transformers, pillow") from e
-    pipe=pipeline("depth-estimation",model=model,device=0 if torch.cuda.is_available() else -1)
-    return np.asarray(pipe(Image.fromarray(image_rgb))["predicted_depth"].detach().cpu(),dtype=np.float32)
+        from transformers import pipeline
+    except ImportError as error:
+        raise RuntimeError(
+            "Depth inference requires torch, transformers, and pillow."
+        ) from error
+
+    device = 0 if torch.cuda.is_available() else -1
+
+    estimator = pipeline(
+        task="depth-estimation",
+        model=model,
+        device=device,
+    )
+
+    prediction = estimator(Image.fromarray(image_rgb))
+    depth_tensor = prediction["predicted_depth"]
+
+    return np.asarray(
+        depth_tensor.detach().cpu(),
+        dtype=np.float32,
+    )
+
 
 def display_map(depth):
-    d=np.asarray(depth,dtype=np.float32)
-    good=np.isfinite(d)
-    output=np.zeros(d.shape,dtype=np.uint8)
-    if not good.any():return output
-    low,high=np.min(d[good]),np.max(d[good])
-    if high>low:output[good]=np.clip((d[good]-low)/(high-low)*255,0,255).astype(np.uint8)
-    return output
+    """Normalize depth to an 8-bit image for visualization only."""
+    depth = np.asarray(depth, dtype=np.float32)
+
+    valid = np.isfinite(depth)
+    normalized = np.zeros(depth.shape, dtype=np.uint8)
+
+    if not valid.any():
+        return normalized
+
+    minimum = np.min(depth[valid])
+    maximum = np.max(depth[valid])
+
+    if maximum > minimum:
+        values = (depth[valid] - minimum) / (maximum - minimum)
+        normalized[valid] = np.clip(values * 255, 0, 255).astype(np.uint8)
+
+    return normalized
