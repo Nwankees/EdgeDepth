@@ -1,30 +1,58 @@
 # EdgeDepth
 
-**Status: desktop Python single-image depth prototype.** This is not yet a mobile app, real-time pipeline, Core ML integration or ARKit system.
+Depth estimation experiments for still images and videos using PyTorch and OpenCV.
 
-## Setup
+**Status:** Desktop prototype. No Core ML, ARKit or native mobile application has been implemented yet.
+
+## Install
+
 ```bash
 python -m pip install -r requirements.txt
 python -m pytest -q
+```
+
+The default model is `depth-anything/Depth-Anything-V2-Small-hf`. Its weights download on first use. Check the model's license before deployment.
+
+## Single image
+
+```bash
 python run.py photo.jpg --output depth.png --save-npy predicted.npy
-# To reuse saved depth without downloading a model:
+```
+
+Reuse a saved depth map without running inference:
+
+```bash
 python run.py photo.jpg --depth-npy predicted.npy --output depth.png
 ```
-The default inference model is `depth-anything/Depth-Anything-V2-Small-hf`, fetched on initial use through Hugging Face Transformers. Review its model card and license before use.
 
-Optional uncalibrated point-cloud visualization:
+## Video
+
 ```bash
-python run.py photo.jpg --depth-npy predicted.npy --ply cloud.ply --fx 700 --fy 700 --cx 320 --cy 240
+python run_video.py clip.mp4 --output depth_comparison.mp4 --max-frames 100
 ```
-Use actual camera intrinsics rather than the placeholder values. Relative model output does **not** produce metric depth; point coordinates are not calibrated meters.
 
-## Theory
-Given pixel `(u,v)`, depth `z`, and intrinsics `fx,fy,cx,cy`, backproject:
-`X=(u-cx)z/fx`, `Y=(v-cy)z/fy`, `Z=z`.
-The output visualizer min-max normalizes each image for display only; it must not be used as a metric depth comparison.
+The video pipeline initializes the model once, then produces a side-by-side source/depth visualization. Processing FPS is measured as frames processed divided by total processing time. It is **not** a claim of real-time capability.
 
-## Planned
-Benchmark timing and depth error, ONNX export, optimized inference, video processing, then optional Core ML and iPhone deployment when suitable hardware is available.
+## Point-cloud exploration
 
-## Verification
-Local CPU unit tests covered backprojection and visualization. Pretrained inference and on-device runtime have not been exercised yet.
+```bash
+python run.py photo.jpg --depth-npy predicted.npy \
+    --ply cloud.ply --fx 700 --fy 700 --cx 320 --cy 240
+```
+
+The camera values above are examples. The model produces relative depth, so exported points are **not metric 3D coordinates**.
+
+## Verified and unverified
+
+Small CPU tests cover image normalization, geometric backprojection and video processing using a fake estimator. Real model inference, GPU performance and platform deployment require further verification.
+
+## Next milestones
+
+1. Validate output on real images and video.
+2. Add timing breakdowns and depth accuracy benchmarks.
+3. Investigate ONNX or Core ML export and platform-specific constraints.
+4. Build a mobile UI only when the hardware toolchain can be tested.
+
+## Interview notes
+
+Understand pinhole backprojection, relative versus metric depth, model latency, numerical precision and CPU/GPU memory bottlenecks.
