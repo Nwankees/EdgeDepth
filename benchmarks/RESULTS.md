@@ -28,6 +28,19 @@ python -m benchmarks.smoke_inference
 
 The second smoke test uses four frames derived from a real photograph and checks that the depth video pipeline exports all frames. It also reports complete processing throughput with model reuse; see `benchmarks/real_video_smoke.py`.
 
+The real video benchmark **passed on December 9, 2026**, after fixing the workflow's missing OpenCV dependency.
+
+| Quantity | Measured |
+| --- | ---: |
+| Input resolution | 256 × 256 |
+| Frames processed | 4 |
+| Output frames verified | 4 |
+| Total processing time | 4.342 seconds |
+| End-to-end throughput | **0.921 FPS** |
+| Runtime | GitHub Actions CPU |
+
+The measurement includes disk decoding, pretrained depth inference, visualization and video encoding. It does not represent isolated model latency, a live camera application's latency, or GPU throughput.
+
 This benchmark is not a measurement of live camera responsiveness, since the frames come from a disk video and output is encoded to disk.
 
 ## Remaining work
