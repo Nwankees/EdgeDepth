@@ -58,6 +58,16 @@ def main():
         if any(value is None for value in intrinsics):
             raise ValueError("PLY export requires fx, fy, cx, and cy.")
 
+        usable = np.isfinite(depth) & (depth > 0)
+        usable_count = int(np.count_nonzero(usable))
+        total_count = depth.size
+        if usable_count == 0:
+            raise ValueError("No positive finite depth values for backprojection.")
+
+        print(f"Backprojecting {usable_count}/{total_count} positive finite pixels.")
+        if usable_count < total_count:
+            print("Warning: nonpositive or nonfinite depth samples are discarded.")
+
         points, colors = backproject(depth, image_rgb, *intrinsics)
         save_ply(args.ply, points, colors)
 
