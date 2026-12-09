@@ -33,6 +33,16 @@ python run_video.py clip.mp4 --output depth_comparison.mp4 --max-frames 100
 
 The video pipeline initializes the model once, then produces a side-by-side source/depth visualization. Processing FPS is measured as frames processed divided by total processing time. It is **not** a claim of real-time capability.
 
+## Quantitative depth evaluation
+
+With matching predicted and ground-truth arrays saved as `.npy` files:
+
+```bash
+python evaluate.py predicted.npy ground_truth.npy --median-align
+```
+
+Reports valid pixel count, AbsRel, RMSE and the fraction of predictions within a depth ratio of 1.25. The optional scale alignment is important for comparing relative-depth predictions with ground-truth depth. Make sure the depth convention and resolution agree before interpreting these metrics.
+
 ## Point-cloud exploration
 
 ```bash
